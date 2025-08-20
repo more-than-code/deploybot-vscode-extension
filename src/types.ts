@@ -18,10 +18,8 @@ export interface DeployConfig {
   volumeMounts?: Record<string, string>;
   files?: Record<string, string>;
 
-  // required
-  autoRemove: boolean;
-
   // optional
+  autoRemove?: boolean;
   restartPolicy?: RestartPolicy;
   env?: string[];
   ports?: Record<string, string>;

@@ -10,15 +10,17 @@
 </head>
 <body>
 	<div class="app">
-	<h1>🚀 DeployBot <span style="font-weight:400;opacity:.7">__FILENAME__</span></h1>
-		<div class="toolbar">
-			<button id="addEntryBtn">Add Entry</button>
-			<button id="duplicateEntryBtn" class="secondary">Duplicate</button>
-			<button id="deleteEntryBtn" class="danger">Delete</button>
-			<button id="saveBtn">Save</button>
-			<button id="validateBtn" class="secondary">Validate</button>
-			<button id="exportBtn" class="secondary">Export Summary</button>
-			<div id="dirty" class="dirty-indicator hidden">Unsaved changes</div>
+		<div class="header">
+			<h1>🚀 DeployBot <span class="file-subtitle">__FILENAME__</span></h1>
+			<div class="toolbar">
+				<button id="addEntryBtn">Add Entry</button>
+				<button id="duplicateEntryBtn" class="secondary">Duplicate</button>
+				<button id="deleteEntryBtn" class="danger">Delete</button>
+				<button id="saveBtn">Save</button>
+				<button id="validateBtn" class="secondary">Validate</button>
+				<button id="exportBtn" class="secondary">Export Summary</button>
+				<div id="dirty" class="dirty-indicator hidden">Unsaved changes</div>
+			</div>
 		</div>
 		<div class="layout">
 			<div class="panel entries-panel">
@@ -45,10 +47,141 @@
 						<label for="command">Command</label>
 						<textarea id="command"></textarea>
 						<button id="runCommandBtn" type="button" class="run-command-btn">▶ Run Command</button>
+						<div class="section">
+							<h3>Result</h3>
+							<textarea id="result" class="code"></textarea>
+							<div class="small">JSON value</div>
+						</div>
 					</div>
-					<div class="grid" style="grid-template-columns:1fr 1fr">
-						<div class="section"><h3>Payload</h3><textarea id="payload" class="code"></textarea><div class="small">JSON object</div></div>
-						<div class="section"><h3>Result</h3><textarea id="result" class="code"></textarea><div class="small">JSON value</div></div>
+					<div class="grid two-col-grid">
+						<div class="section">
+							<h3>Payload Configuration</h3>
+							<div class="payload-form">
+								<!-- Required Fields -->
+								<div class="form-group required">
+									<label for="payload-imageName">Image Name *</label>
+									<input id="payload-imageName" type="text" placeholder="e.g., nginx, mysql:8.0" required />
+								</div>
+								
+								<div class="form-group">
+									<label for="payload-autoRemove">Auto Remove</label>
+									<select id="payload-autoRemove">
+										<option value="">(unspecified)</option>
+										<option value="true">Yes</option>
+										<option value="false">No</option>
+									</select>
+								</div>
+
+								<!-- Optional Fields -->
+								<div class="form-group">
+									<label for="payload-imageTag">Image Tag</label>
+									<input id="payload-imageTag" type="text" placeholder="e.g., latest, v1.0.0" />
+								</div>
+
+								<div class="form-group">
+									<label for="payload-serviceName">Service Name</label>
+									<input id="payload-serviceName" type="text" placeholder="e.g., web-server, database" />
+								</div>
+
+								<div class="form-group">
+									<label for="payload-command">Command</label>
+									<input id="payload-command" type="text" placeholder="e.g., npm start, python app.py" />
+								</div>
+
+								<div class="form-group">
+									<label for="payload-env">Environment Variables</label>
+									<textarea id="payload-env" placeholder="One per line: KEY=value"></textarea>
+									<div class="small">Format: KEY=value (one per line)</div>
+								</div>
+
+								<div class="form-group">
+									<label for="payload-ports">Port Mappings</label>
+									<textarea id="payload-ports" placeholder="host:container (one per line)"></textarea>
+									<div class="small">Format: host_port:container_port (one per line)</div>
+								</div>
+
+								<div class="form-group">
+									<label for="payload-volumeMounts">Volume Mounts</label>
+									<textarea id="payload-volumeMounts" placeholder="host_path:container_path (one per line)"></textarea>
+									<div class="small">Format: host_path:container_path (one per line)</div>
+								</div>
+
+								<div class="form-group">
+									<label for="payload-networks">Networks</label>
+									<textarea id="payload-networks" placeholder="network_name:alias (one per line)"></textarea>
+									<div class="small">Format: network_name:alias (one per line)</div>
+								</div>
+
+								<div class="form-group">
+									<label for="payload-files">Files</label>
+									<div id="payload-files-list" class="kv-list"></div>
+									<div class="kv-actions"><button type="button" id="payload-files-add" class="secondary">+ Add file</button></div>
+									<div class="small">Provide file path and its content. Use the add button to add entries.</div>
+								</div>
+
+								<div class="form-group">
+									<label for="payload-links">Links</label>
+									<textarea id="payload-links" placeholder="One container name per line"></textarea>
+									<div class="small">Container names to link (one per line)</div>
+								</div>
+
+								<div class="form-group">
+									<label for="payload-shmSize">Shared Memory Size (MB)</label>
+									<input id="payload-shmSize" type="number" placeholder="e.g., 64, 128" min="0" />
+								</div>
+
+								<!-- Restart Policy -->
+								<div class="form-group">
+									<label>Restart Policy</label>
+									<div class="nested-group">
+										<div>
+											<label for="payload-restartPolicy-name">Name</label>
+											<select id="payload-restartPolicy-name">
+												<option value="">None</option>
+												<option value="no">No</option>
+												<option value="always">Always</option>
+												<option value="unless-stopped">Unless Stopped</option>
+												<option value="on-failure">On Failure</option>
+											</select>
+										</div>
+										<div>
+											<label for="payload-restartPolicy-maximumRetryCount">Max Retry Count</label>
+											<input id="payload-restartPolicy-maximumRetryCount" type="number" placeholder="e.g., 3" min="0" />
+										</div>
+									</div>
+								</div>
+
+								<!-- Log Config -->
+								<div class="form-group">
+									<label>Log Configuration</label>
+									<div class="nested-group">
+										<div>
+											<label for="payload-logConfig-type">Type</label>
+											<select id="payload-logConfig-type">
+												<option value="">Default</option>
+												<option value="json-file">JSON File</option>
+												<option value="syslog">Syslog</option>
+												<option value="journald">Journald</option>
+												<option value="none">None</option>
+											</select>
+										</div>
+										<div>
+											<label for="payload-logConfig-config">Config</label>
+											<textarea id="payload-logConfig-config" placeholder="key=value (one per line)"></textarea>
+											<div class="small">Format: key=value (one per line)</div>
+										</div>
+									</div>
+								</div>
+
+								<div class="form-actions">
+									<button type="button" id="payload-toggle" class="secondary">Show Raw JSON</button>
+									<button type="button" id="payload-validate" class="secondary">Validate</button>
+								</div>
+							</div>
+							<textarea id="payload" class="code hidden"></textarea>
+							<div class="small hidden" id="payload-json-hint">JSON object</div>
+						</div>
+						
 					</div>
 					<div class="section"><h3>Notes</h3><textarea id="notes"></textarea></div>
 					<div class="section"><h3>Tags (comma separated)</h3><input id="tags" type="text" /></div>

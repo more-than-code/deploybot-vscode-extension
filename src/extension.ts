@@ -2,7 +2,6 @@ import * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as path from 'path';
 import { DeployConfig } from './types';
-import { WebviewTemplateManager } from './webview-templates';
 
 export function activate(context: vscode.ExtensionContext) {
   // Register command to open synerthink.bot.json specifically
