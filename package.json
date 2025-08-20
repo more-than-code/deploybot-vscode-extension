@@ -1,0 +1,51 @@
+{
+  "name": "deploybot",
+  "displayName": "DeployBot",
+  "description": "DeployBot deployment journal management for VS Code",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.74.0"
+  },
+  "categories": [],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "deploybot.openDotBotDotJson",
+        "title": "DeployBot: Open project based data file (.bot.json)"
+      }
+    ],
+    "customEditors": [
+      {
+        "viewType": "deploybot.editor",
+        "displayName": "DeployBot",
+        "selector": [
+          {
+            "filenamePattern": "*.bot.json"
+          }
+        ],
+        "priority": "option"
+      }
+    ],
+    "languages": [
+      {
+        "id": "deploybot-json",
+        "aliases": ["DeployBot JSON", "bot-json"],
+        "extensions": [".bot.json"],
+        "configuration": "./language-configuration.json"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "tsc -p . && cp -r src/webview out/",
+    "watch": "tsc -w"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.74.0",
+    "@types/node": "18.x",
+    "typescript": "^4.9.4"
+  },
+  "dependencies": {
+    "node-fetch": "^2.6.7"
+  }
+}
