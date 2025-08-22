@@ -132,27 +132,52 @@ class DeployBotEditorProvider implements vscode.CustomTextEditorProvider {
   }
 
   private getEditorHtml(_webview: vscode.Webview, journalData: any, fileName: string): string {
-    const nonce = this.getNonce();
-    const baseDir = path.join(this.context.extensionUri.fsPath, 'src', 'webview');
-    const htmlTemplate = fs.readFileSync(path.join(baseDir, 'journal.html'), 'utf8');
-    const css = fs.readFileSync(path.join(baseDir, 'journal.css'), 'utf8');
-    const js = fs.readFileSync(path.join(baseDir, 'journal.js'), 'utf8');
-    const safeJson = JSON.stringify(journalData || {});
-    const replacements: Record<string,string> = {
-      '__NONCE__': nonce,
-      '__FILENAME__': this.escapeHtml(fileName),
-      '__ENTRY_COUNT__': String(journalData?.entries?.length || 0),
-      '__PROJECT__': this.escapeHtml(journalData?.metadata?.project || 'Unknown'),
-      '__ENV__': this.escapeHtml(journalData?.metadata?.environment || 'Unknown'),
-      '__JOURNAL_JSON__': safeJson,
-      '__INLINE_CSS__': css,
-      '__INLINE_SCRIPT__': js.replace('__JOURNAL_DATA__', safeJson)
-    };
-    let html = htmlTemplate;
-    for (const [key,val] of Object.entries(replacements)) {
-      html = html.split(key).join(val);
+  const nonce = this.getNonce();
+  const webview = _webview;
+  const baseOut = vscode.Uri.joinPath(this.context.extensionUri, 'out', 'webview');
+  const cssUri = webview.asWebviewUri(vscode.Uri.joinPath(baseOut, 'journal.css'));
+  const scriptUri = webview.asWebviewUri(vscode.Uri.joinPath(baseOut, 'webview-bundle.js'));
+  const htmlTemplatePath = path.join(this.context.extensionUri.fsPath, 'src', 'webview', 'journal.html');
+  const htmlTemplate = fs.readFileSync(htmlTemplatePath, 'utf8');
+  const safeJson = JSON.stringify(journalData || {});
+
+  // Build CSP allowing webview resources and scripts with nonce
+  const cspSource = webview.cspSource;
+  const cspMeta = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${cspSource}; script-src 'nonce-${nonce}' ${cspSource};" />`;
+
+  // Prepare replacements
+  let html = htmlTemplate;
+  // replace CSP meta tag
+  html = html.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, cspMeta);
+  // inject file-specific values
+  html = html.replace(/__FILENAME__/g, this.escapeHtml(fileName));
+  html = html.replace(/__ENTRY_COUNT__/g, String(journalData?.entries?.length || 0));
+  html = html.replace(/__PROJECT__/g, this.escapeHtml(journalData?.metadata?.project || 'Unknown'));
+  html = html.replace(/__ENV__/g, this.escapeHtml(journalData?.metadata?.environment || 'Unknown'));
+  html = html.replace(/__JOURNAL_JSON__/g, safeJson);
+  // inject CSS link and bundled script by matching the placeholder-containing tags first
+  // this uses a flexible regex so it works regardless of the nonce placeholder replacement order
+  const cssLink = `<link rel="stylesheet" href="${cssUri}">`;
+  const scriptTag = `<script nonce="${nonce}" src="${scriptUri}"></script>`;
+  html = html.replace(/<style[^>]*>__INLINE_CSS__<\/style>/, cssLink);
+  html = html.replace(/<script[^>]*>__INLINE_SCRIPT__<\/script>/, scriptTag);
+  // replace remaining nonce placeholders (e.g. the data bootstrap script) after tag injection
+  html = html.replace(/__NONCE__/g, nonce);
+  // If the scriptTag wasn't injected because the placeholder was removed, append the bundle before </body>
+  if (!html.includes(scriptTag)) {
+    html = html.replace(/<\/body>/i, `${scriptTag}</body>`);
+  }
+  // If the CSS link wasn't injected (no placeholder present), insert it into the <head>
+  if (!html.includes(cssLink)) {
+    // Prefer inserting right before </head>
+    if (/<\/head>/i.test(html)) {
+      html = html.replace(/<\/head>/i, `${cssLink}</head>`);
+    } else {
+      // fallback: prepend to document
+      html = cssLink + html;
     }
-    return html;
+  }
+  return html;
   }
 
   private escapeHtml(s: string): string {

@@ -5,8 +5,7 @@
 	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-__NONCE__'; script-src 'nonce-__NONCE__';" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 	<title>DeployBot - __FILENAME__</title>
-	<!-- CSS inlined via placeholder -->
-	<style nonce="__NONCE__">__INLINE_CSS__</style>
+	<!-- CSS is served from the built out/webview folder -->
 </head>
 <body>
 	<div class="app">
@@ -189,8 +188,7 @@
 			</div>
 		</div>
 	</div>
-	<!-- Data bootstrap + main script injected with nonce -->
+	<!-- Data bootstrap (injected journal data). The main bundle is loaded via the extension. -->
 	<script nonce="__NONCE__">window.__JOURNAL_DATA__ = __JOURNAL_JSON__;</script>
-	<script nonce="__NONCE__">__INLINE_SCRIPT__</script>
 </body>
 </html>

@@ -37,13 +37,15 @@
     ]
   },
   "scripts": {
-    "build": "tsc -p . && cp -r src/webview out/",
-    "watch": "tsc -w"
+  "build": "tsc -p . && npm run bundle:webview && mkdir -p out/webview && cp src/webview/journal.html out/webview/ && cp src/webview/journal.css out/webview/",
+  "watch": "tsc -w",
+  "bundle:webview": "esbuild src/webview/scripts/index.ts --bundle --platform=browser --target=es2017 --outfile=out/webview/webview-bundle.js --sourcemap"
   },
   "devDependencies": {
     "@types/vscode": "^1.74.0",
     "@types/node": "18.x",
-    "typescript": "^4.9.4"
+    "typescript": "^4.9.4",
+    "esbuild": "^0.18.0"
   },
   "dependencies": {
     "node-fetch": "^2.6.7"
